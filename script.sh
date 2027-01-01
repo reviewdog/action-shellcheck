@@ -29,7 +29,12 @@ elif [[ $(uname -s) == "Darwin" ]]; then
   tar -xJf shellcheck.tar.xz || exit
   cp "shellcheck-v$SHELLCHECK_VERSION/shellcheck" ./bin || exit
 else
-  curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.${WINDOWS_TARGET}" -o "shellcheck-v${SHELLCHECK_VERSION}.${WINDOWS_TARGET}" && unzip "shellcheck-v${SHELLCHECK_VERSION}.${WINDOWS_TARGET}" && rm "shellcheck-v${SHELLCHECK_VERSION}.${WINDOWS_TARGET}" || exit
+  # Use bsdtar bundled with Windows because unzip is not always available in Git for Windows,
+  # and GNU tar in Git Bash can't extract zip files.
+  # https://github.com/git-for-windows/git/issues/6585
+  WINDOWS_TAR="$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe"
+  curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.${WINDOWS_TARGET}" -o shellcheck.zip || exit
+  "${WINDOWS_TAR}" -xf shellcheck.zip || exit
   cp "shellcheck.exe" ./bin || exit
 fi
 
